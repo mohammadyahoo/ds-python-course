@@ -141,7 +141,7 @@ code { font-family: var(--mono); font-size: .88em; background: var(--lav); borde
 .ex-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 .ex-list li { display: flex; gap: 10px; align-items: baseline; direction: ltr; text-align: left; }
 .part { font-family: var(--mono); font-size: 12px; font-weight: 500; color: #fff; background: var(--purple); border-radius: 6px; padding: 0 7px; flex: none; }
-.part.B { background: var(--violet); } .part.C { background: var(--navy); } .part.D { background: var(--amber); }
+.part.B { background: var(--violet); } .part.C { background: var(--navy); } .part.D { background: var(--amber); } .part.P { background: var(--navy); opacity: .8; } .part.M { background: var(--amber); opacity: .85; }
 
 /* messages */
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }

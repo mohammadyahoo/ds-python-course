@@ -122,7 +122,7 @@
   }
 
   /* ---------- messages ---------- */
-  var PART_AR = { A: "أساسي", B: "متوسط", C: "تحدي", D: "المشروع التراكمي", E: "كويز" };
+  var PART_AR = { P: "تمارين المحاضرة", A: "أساسي", B: "متوسط", C: "تحدي", D: "المشروع التراكمي", M: "مراحل المشروع", E: "كويز" };
   function link(s, kind) {
     var f = file(s, kind);
     return colabUrl(s, f) || "[رابط Colab: اكتب اسم حسابك على GitHub بصفحة الإعدادات]";
@@ -144,9 +144,11 @@
     var lines = ["📝 وظيفة الجلسة " + s.n + ": " + s.title, "", link(s, "exercises.ipynb"), "", "الوظيفة فيها:"];
     var groups = {};
     s.exercises.forEach(function (e) { (groups[e.part] = groups[e.part] || []).push(e.title); });
+    if (groups.P) lines.push("• Lecture Practice (" + PART_AR.P + "): " + groups.P.join("، "));
     ["A", "B", "C", "D"].forEach(function (p) {
       if (groups[p]) lines.push("• Part " + p + " (" + PART_AR[p] + "): " + groups[p].join("، "));
     });
+    if (groups.M) lines.push("• " + (s.project ? s.project.split(":")[0] : "Project") + " Milestones (" + PART_AR.M + "): " + groups.M.join("، "));
     lines.push("• Part E: كويز قصير بآخر الدفتر", "",
       "طريقة التسليم:",
       "1. افتحوا الرابط واعملوا File ثم Save a copy in Drive",
@@ -171,7 +173,7 @@
     return lines.join("\n");
   }
   function projectAr(n) {
-    return { 9: "المشروع الأول", 16: "المشروع الثاني", 23: "المشروع الثالث", 32: "المشروع الرابع", 40: "المشروع الخامس، مشروع التخرج" }[n] || "مشروع";
+    return { 9: "المشروع الأول", 16: "المشروع الثاني", 20: "المشروع الثالث", 29: "المشروع الرابع", 37: "المشروع الخامس، مشروع التخرج" }[n] || "مشروع";
   }
 
   /* ---------- views ---------- */
@@ -187,7 +189,7 @@
     var r = repoInfo();
     var html = '<section class="hero"><h1>Data Science with Python</h1>' +
       '<p>كل مواد الكورس بمكان واحد: دفاتر Colab، العروض التقديمية، والرسائل الجاهزة للنشر لكل جلسة، من أول جلسة لآخر جلسة.</p>' +
-      '<div class="stats"><div class="stat"><b>40</b><span>جلسة</span></div><div class="stat"><b>2</b><span>مستويات</span></div>' +
+      '<div class="stats"><div class="stat"><b>' + COURSE.sessions.length + '</b><span>جلسة</span></div><div class="stat"><b>2</b><span>مستويات</span></div>' +
       '<div class="stat"><b>6</b><span>مراحل</span></div><div class="stat"><b>5</b><span>مشاريع</span></div>' +
       '<div class="stat"><b>' + COURSE.datasets.length + '</b><span>ملف داتا</span></div></div></section>';
 
@@ -381,7 +383,7 @@
       '<p>كل الداتا مولّدة للتدريب ووهمية، فبتقدر تشاركها بحرية. الدفاتر بتقرأها من هاد الرابط:</p>' +
       '<pre class="code">DATA_URL = "' + esc(base) + '"\ndf = pd.read_csv(DATA_URL + "apartments.csv")</pre>' +
       '<div class="table-wrap"><table><thead><tr><th>الملف</th><th>الصفوف</th><th>الأعمدة</th><th>المحتوى</th><th>الجلسات</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<p class="muted small">الجلسة 24 بتستعمل داتا Titanic من <code>seaborn.load_dataset</code>، والجلسة 34 بتستعمل داتا breast cancer اللي جاية مع scikit-learn.</p>' +
+      '<p class="muted small">الجلستين 15 و16 بيستعملوا داتا Titanic من <code>seaborn.load_dataset</code>، والجلسة 19 بتستعمل داتا breast cancer اللي جاية مع scikit-learn.</p>' +
       '<h2>قوالب</h2><p><a href="templates/Course_Template.pptx" download>قالب العرض التقديمي (PPTX)</a> · <a href="templates/teknova_logo_transparent.png" download>شعار Teknova</a></p></div>';
   }
 
@@ -393,7 +395,7 @@
     }).join("");
     app.innerHTML = '<div class="prose"><h2>الإعدادات</h2><p class="muted">بتنحفظ بهالمتصفح وبتستعمل بالرسائل والمواعيد.</p></div>' +
       '<form class="card form" id="settings-form">' +
-      '<div class="field"><label for="f-start">تاريخ أول جلسة</label><input id="f-start" type="date" value="' + esc(settings.start) + '"><div class="hint">من هاد التاريخ بتنحسب مواعيد الـ40 جلسة على الأيام اللي بتختارها.</div></div>' +
+      '<div class="field"><label for="f-start">تاريخ أول جلسة</label><input id="f-start" type="date" value="' + esc(settings.start) + '"><div class="hint">من هاد التاريخ بتنحسب مواعيد الـ' + COURSE.sessions.length + ' جلسة على الأيام اللي بتختارها.</div></div>' +
       '<div class="field"><label>أيام الجلسات</label><div class="days">' + dayBoxes + '</div><div class="hint">الكورس 3 جلسات بالأسبوع.</div></div>' +
       '<div class="field"><label for="f-time">ساعة الجلسة</label><input id="f-time" type="text" placeholder="مثلاً 6 المسا" value="' + esc(settings.time) + '"></div>' +
       '<div class="field"><label for="f-form">رابط فورم تسليم الوظائف</label><input id="f-form" type="url" placeholder="https://forms.gle/..." value="' + esc(settings.form) + '"></div>' +
