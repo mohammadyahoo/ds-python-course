@@ -134,13 +134,23 @@
     if (d) lines.push("📅 " + fmtDate(d) + (settings.time ? " الساعة " + settings.time : ""));
     lines.push("", "رح نتعلم:");
     s.objectives.forEach(function (o) { lines.push("• " + plain(o)); });
-    lines.push("", "📒 دفتر المحاضرة:", link(s, "lecture.ipynb"), "",
-      "افتحوه من Chrome، واعملوا نسخة إلكن من File ثم Save a copy in Drive قبل ما تكتبوا فيه.", "",
-      "منشوفكم بالجلسة 🌟");
+    if (file(s, "lecture.ipynb")) {
+      lines.push("", "📒 دفتر المحاضرة:", link(s, "lecture.ipynb"), "",
+        "افتحوه من Chrome، واعملوا نسخة إلكن من File ثم Save a copy in Drive قبل ما تكتبوا فيه.", "");
+    } else if (file(s, "slides.pdf")) {
+      var sp = file(s, "slides.pdf");
+      lines.push("", "📑 سلايدات الجلسة:", driveId(s, sp) ? driveView(driveId(s, sp)) : localUrl(s, sp), "",
+        "هي جلسة نظرية، ما بدها لابتوب ولا Colab.", "");
+    }
+    lines.push("منشوفكم بالجلسة 🌟");
     return lines.join("\n");
   }
   function msgHomework(s) {
     var sch = schedule(), next = sch[s.n + 1];
+    if (!file(s, "exercises.ipynb")) {
+      return ["📝 الجلسة " + s.n + ": " + s.title, "", "هي الجلسة ما إلها وظيفة بالكود.",
+        s.task ? "\nقبل الجلسة الجاية: " + s.task : "", "", "بالتوفيق 💪"].join("\n");
+    }
     var lines = ["📝 وظيفة الجلسة " + s.n + ": " + s.title, "", link(s, "exercises.ipynb"), "", "الوظيفة فيها:"];
     var groups = {};
     s.exercises.forEach(function (e) { (groups[e.part] = groups[e.part] || []).push(e.title); });
@@ -162,9 +172,10 @@
   }
   function msgSolution(s) {
     var sch = schedule(), nxt = byNum(s.n + 1), d = nxt ? sch[nxt.n] : null;
-    var lines = ["✅ حل وظيفة الجلسة " + s.n + ": " + s.title, "", link(s, "solutions.ipynb"), "",
+    var lines = file(s, "solutions.ipynb") ? ["✅ حل وظيفة الجلسة " + s.n + ": " + s.title, "", link(s, "solutions.ipynb"), "",
       "قارنوا حلكن بالحل خطوة خطوة. غالباً في أكتر من طريقة صحيحة، المهم تكون النتيجة صح والكود واضح.",
-      "إذا في شي مو واضح، اسألوا هون بالجروب أو بأول الجلسة الجاية."];
+      "إذا في شي مو واضح، اسألوا هون بالجروب أو بأول الجلسة الجاية."]
+      : ["📌 الجلسة " + s.n + ": " + s.title, "", "هي الجلسة ما إلها وظيفة، فما في حل."];
     if (nxt) {
       lines.push("", "الجلسة الجاية: " + nxt.title + (d ? " 📅 " + fmtDate(d) + (settings.time ? " الساعة " + settings.time : "") : ""));
     } else {
@@ -293,11 +304,16 @@
     html += '<div class="card"><h3>عن الجلسة</h3><p class="where en-block">' + md(s.where) + '</p>' +
       '<h3 style="margin-top:14px">أهداف الجلسة</h3><ol class="objectives en-block">' +
       s.objectives.map(function (o) { return "<li>" + md(o) + "</li>"; }).join("") + '</ol></div>';
-    html += '<div class="card"><h3>تمارين الصف</h3><ol class="objectives en-block">' +
-      s.inclass.map(function (o) { return "<li>" + md(o) + "</li>"; }).join("") + '</ol>' +
-      '<h3 style="margin-top:14px">الوظيفة</h3><ul class="ex-list">' +
-      s.exercises.map(function (e) { return '<li><span class="part ' + e.part + '">' + e.part + '</span><span>' + md(e.title) + '</span></li>'; }).join("") +
-      '<li><span class="part">E</span><span>Quiz</span></li></ul></div>';
+    if (s.exercises.length || s.inclass.length) {
+      html += '<div class="card"><h3>تمارين الصف</h3><ol class="objectives en-block">' +
+        s.inclass.map(function (o) { return "<li>" + md(o) + "</li>"; }).join("") + '</ol>' +
+        '<h3 style="margin-top:14px">الوظيفة</h3><ul class="ex-list">' +
+        s.exercises.map(function (e) { return '<li><span class="part ' + e.part + '">' + e.part + '</span><span>' + md(e.title) + '</span></li>'; }).join("") +
+        '<li><span class="part">E</span><span>Quiz</span></li></ul></div>';
+    } else {
+      html += '<div class="card"><h3>جلسة نظرية</h3><p>ما إلها دفتر Colab ولا وظيفة بالكود. كل الشرح والأمثلة بالسلايدات.</p>' +
+        (s.task ? '<h3 style="margin-top:14px">قبل الجلسة الجاية</h3><p class="en-block">' + md(s.task) + '</p>' : "") + '</div>';
+    }
     html += '</div>';
 
     html += '<div class="section-title"><h2>قبل الجلسة</h2></div><div class="card"><ol style="margin:0;padding-inline-start:22px">' +
